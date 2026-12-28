@@ -7,7 +7,7 @@
 ![films](https://img.shields.io/badge/films-10%2C003-FF00A8?style=flat-square)
 ![stack](https://img.shields.io/badge/stack-React%20%2B%20FastAPI%20%2B%20Qdrant-0080ff?style=flat-square)
 ![cost](https://img.shields.io/badge/AI%20API%20cost-%240%2Fmo-22c55e?style=flat-square)
-![license](https://img.shields.io/badge/license-MIT-green?style=flat-square)
+![license](https://img.shields.io/badge/license-AGPL--3.0-green?style=flat-square)
 
 ---
 
@@ -323,4 +323,4 @@ Built with the **OLED dark + glassmorphism + neon intersection** language:
 
 ## License
 
-MIT — use it, fork it, build on it.
+AGPL-3.0 — use, study, modify and share it. A modified version run as a network service must publish its source. See [LICENSE](LICENSE).
