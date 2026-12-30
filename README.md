@@ -4,7 +4,7 @@
 
 ![status](https://img.shields.io/badge/status-v1-blueviolet?style=flat-square)
 ![axes](https://img.shields.io/badge/embedding-3--axis%20(text%20%2B%20vibe%20%2B%20visual)-00FFD1?style=flat-square)
-![films](https://img.shields.io/badge/films-10%2C003-FF00A8?style=flat-square)
+![films](https://img.shields.io/badge/films-50%2C017-FF00A8?style=flat-square)
 ![stack](https://img.shields.io/badge/stack-React%20%2B%20FastAPI%20%2B%20Qdrant-0080ff?style=flat-square)
 ![cost](https://img.shields.io/badge/AI%20API%20cost-%240%2Fmo-22c55e?style=flat-square)
 ![license](https://img.shields.io/badge/license-AGPL--3.0-green?style=flat-square)
@@ -54,7 +54,7 @@ Films with thin reviews (< 80 cleaned tokens) fall back to a zero-vector for tha
 ![CineGraph canvas showing shared films between Whiplash and Parasite using mock data](docs/canvas.png)
 
 ### Explore Canvas
-- **Summon** any film by name with autocomplete-search across 10,003 indexed films + lazy-embed for the long tail
+- **Summon** any film by name with autocomplete-search across 50,017 indexed films + lazy-embed for the long tail
 - **Expand** a film → 10 nearest neighbors bloom radially around it; expand them too; walk through the graph node by node
 - **Add as seed** → mode shifts to intersection: the canvas re-centers between your seeds, dims context films, draws cyan/magenta flowing edges, and converges result films in the midpoint zone with a conic-gradient ring (matching the squint test — you can tell intersect from expand from across the room)
 - **Up to 5 seeds** with rate-limited weight sliders (drag to bias the AND toward one film over another)
