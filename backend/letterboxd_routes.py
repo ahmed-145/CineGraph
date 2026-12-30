@@ -9,7 +9,6 @@ DELETE /letterboxd/films       clear the user's imported library
 """
 
 from __future__ import annotations
-import asyncio
 import uuid
 
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException

@@ -20,16 +20,10 @@ import argparse
 import csv
 import io
 import json
-import os
-import re
 import sys
 import tarfile
 import time
-import zipfile
 from pathlib import Path
-from dotenv import load_dotenv
-
-load_dotenv()
 
 import httpx
 

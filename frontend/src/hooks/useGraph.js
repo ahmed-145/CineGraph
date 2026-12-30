@@ -1,32 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { clusterPositions, midpoint, radialPositions } from './layout'
 import { api } from '../api'
 
 export const SEED_COLORS = ['#00FFD1', '#FF00A8', '#FFD66B', '#7CFFB2', '#FF8A4C']
-const NODE_SPREAD = 160
-const INTERSECT_SPREAD = 130
 const AUTO_FADE_THRESHOLD = 100
 const SOFT_CAP = 75
 const TOUCH_GRACE_MS = 60_000
-
-function radialPositions(cx, cy, n, radius = NODE_SPREAD) {
-  return Array.from({ length: n }, (_, i) => {
-    const angle = (i / n) * 2 * Math.PI - Math.PI / 2
-    return { x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle) }
-  })
-}
-
-function clusterPositions(cx, cy, n, radius = INTERSECT_SPREAD) {
-  if (n === 1) return [{ x: cx, y: cy }]
-  return radialPositions(cx, cy, n, radius)
-}
-
-function midpoint(nodes) {
-  if (!nodes.length) return { x: 0, y: 0 }
-  return {
-    x: nodes.reduce((s, n) => s + (n.x || 0), 0) / nodes.length,
-    y: nodes.reduce((s, n) => s + (n.y || 0), 0) / nodes.length,
-  }
-}
 
 const ANON_KEY = 'cg.anonCanvas'
 

@@ -51,6 +51,8 @@ Films with thin reviews (< 80 cleaned tokens) fall back to a zero-vector for tha
 
 ## What you can do
 
+![CineGraph canvas showing shared films between Whiplash and Parasite using mock data](docs/canvas.png)
+
 ### Explore Canvas
 - **Summon** any film by name with autocomplete-search across 10,003 indexed films + lazy-embed for the long tail
 - **Expand** a film → 10 nearest neighbors bloom radially around it; expand them too; walk through the graph node by node

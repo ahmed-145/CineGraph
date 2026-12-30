@@ -24,8 +24,6 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
-import os
-import re
 import sqlite3
 from abc import ABC, abstractmethod
 from pathlib import Path

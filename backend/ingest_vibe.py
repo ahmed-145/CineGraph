@@ -28,11 +28,7 @@ import concurrent.futures
 import json
 import time
 from pathlib import Path
-from dotenv import load_dotenv
 
-load_dotenv()
-
-import numpy as np
 from fastembed import TextEmbedding
 from qdrant_client import QdrantClient
 from qdrant_client.models import Distance, VectorParams, PointStruct
@@ -40,6 +36,7 @@ from qdrant_client.models import Distance, VectorParams, PointStruct
 from config import settings
 import vibe as vibe_mod
 import review_sources as rs
+from scoring import three_axis_vector
 
 
 BATCH_LOG = 100              # log every N films
@@ -293,7 +290,7 @@ def main():
                 min_tokens=min_tokens,
             )
             text_part, visual_part = split_v1_vector(vec)
-            combined = text_part + result.vector + visual_part
+            combined = three_axis_vector(text_part, result.vector, visual_part)
             new_payload = {
                 **payload,
                 "vibe_confident": result.confident,

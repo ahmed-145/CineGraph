@@ -12,9 +12,7 @@ import json
 import time
 import httpx
 from pathlib import Path
-from dotenv import load_dotenv
 
-load_dotenv()
 from config import settings
 
 TMDB_BASE = "https://api.themoviedb.org/3"
@@ -58,8 +56,10 @@ def fetch_page(client: httpx.Client, page: int, vote_gte: int = 200,
         "vote_count.gte": vote_gte,
         "page": page,
     }
-    if year_lte is not None: params["primary_release_date.lte"] = f"{year_lte}-12-31"
-    if year_gte is not None: params["primary_release_date.gte"] = f"{year_gte}-01-01"
+    if year_lte is not None:
+        params["primary_release_date.lte"] = f"{year_lte}-12-31"
+    if year_gte is not None:
+        params["primary_release_date.gte"] = f"{year_gte}-01-01"
     try:
         resp = client.get(f"{TMDB_BASE}/discover/movie", params=params, timeout=15)
         if resp.status_code == 200:
@@ -105,7 +105,8 @@ def main():
         # Phase 1 — popularity head sweep
         max_pages = max(1, (target // PER_PAGE) + 50)
         for page in range(1, max_pages + 1):
-            if len(all_films) >= target: break
+            if len(all_films) >= target:
+                break
             results = fetch_page(client, page, vote_gte=200)
             if not results:
                 print(f"Popularity sweep exhausted at page {page} "
@@ -125,16 +126,20 @@ def main():
                   f"({target - len(all_films)} more needed)")
             before_phase2 = len(all_films)
             for (year_gte, year_lte) in SWEEP_YEAR_RANGES:
-                if len(all_films) >= target: break
+                if len(all_films) >= target:
+                    break
                 for sort_by in SWEEP_SORTS:
-                    if len(all_films) >= target: break
+                    if len(all_films) >= target:
+                        break
                     pre = len(all_films)
                     for page in range(1, 501):
-                        if len(all_films) >= target: break
+                        if len(all_films) >= target:
+                            break
                         results = fetch_page(client, page, vote_gte=20,
                                              year_gte=year_gte, year_lte=year_lte,
                                              sort_by=sort_by)
-                        if not results: break
+                        if not results:
+                            break
                         for r in results:
                             add(r)
                         time.sleep(0.03)

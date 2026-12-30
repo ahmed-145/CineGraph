@@ -1,4 +1,5 @@
-from pydantic_settings import BaseSettings
+from dotenv import load_dotenv
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
@@ -50,9 +51,8 @@ class Settings(BaseSettings):
     supabase_url: str = ""
     supabase_service_key: str = ""
 
-    class Config:
-        env_file = ".env"
-        extra = "ignore"  # allow unrelated env vars (KAGGLE_*, etc.) to pass through
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
 
+load_dotenv()
 settings = Settings()

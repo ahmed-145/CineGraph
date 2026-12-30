@@ -8,13 +8,8 @@ Loads catalog from films_catalog.json if present, falls back to films_seed.py.
 
 import io
 import json
-import os
-import time
 import concurrent.futures
 from pathlib import Path
-from dotenv import load_dotenv
-
-load_dotenv()
 
 import httpx
 import numpy as np
@@ -192,7 +187,7 @@ def main():
         return
 
     print(f"Need to embed: {len(to_process)} films")
-    print(f"\nLoading embedding models...")
+    print("\nLoading embedding models...")
     text_model = TextEmbedding(model_name=settings.embedding_model)
     image_model = ImageEmbedding(model_name=settings.clip_model)
     print(f"  Text: {settings.embedding_model} ({settings.text_dim}-d)")

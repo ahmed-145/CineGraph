@@ -1,26 +1,22 @@
 import asyncio
-import io
 import concurrent.futures
 from contextlib import asynccontextmanager
 from typing import Optional
 
 import httpx
-import numpy as np
-from PIL import Image
 from groq import Groq
-from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException, BackgroundTasks, Query
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastembed import TextEmbedding, ImageEmbedding
 from pydantic import BaseModel
 from qdrant_client import QdrantClient
 from qdrant_client.models import (
-    Filter, FieldCondition, MatchAny, MatchValue, Range,
-    PointStruct, VectorParams, Distance,
+    Filter, FieldCondition, MatchAny, Range,
+    PointStruct,
 )
 
-load_dotenv()
 from config import settings
+from scoring import intersection_score, three_axis_vector
 from ingest import build_film_text, build_payload, fetch_tmdb_metadata, download_poster
 import db
 import vibe as vibe_mod
@@ -79,9 +75,9 @@ async def lifespan(app: FastAPI):
         ACTIVE_DIM = settings.embedding_dim
         HAS_VIBE = False
         print(f"Active collection: {ACTIVE_COLLECTION} (2-axis, {ACTIVE_DIM}-d)")
-        print(f"  (run `python ingest_vibe.py` to enable the vibe axis)")
+        print("  (run `python ingest_vibe.py` to enable the vibe axis)")
 
-    print(f"Loading embedding models...")
+    print("Loading embedding models...")
     text_model = TextEmbedding(model_name=settings.embedding_model)
     image_model = ImageEmbedding(model_name=settings.clip_model)
     if HAS_VIBE:
@@ -177,8 +173,10 @@ def _make_filter(exclude_ids: list[int], pf: PayloadFilters | None = None) -> Op
 
     if pf.decade_min is not None or pf.decade_max is not None:
         rng = {}
-        if pf.decade_min is not None: rng["gte"] = pf.decade_min
-        if pf.decade_max is not None: rng["lte"] = pf.decade_max + 9
+        if pf.decade_min is not None:
+            rng["gte"] = pf.decade_min
+        if pf.decade_max is not None:
+            rng["lte"] = pf.decade_max + 9
         must.append(FieldCondition(key="year", range=Range(**rng)))
 
     if pf.languages:
@@ -188,8 +186,10 @@ def _make_filter(exclude_ids: list[int], pf: PayloadFilters | None = None) -> Op
 
     if pf.runtime_min is not None or pf.runtime_max is not None:
         rng = {}
-        if pf.runtime_min is not None: rng["gte"] = pf.runtime_min
-        if pf.runtime_max is not None: rng["lte"] = pf.runtime_max
+        if pf.runtime_min is not None:
+            rng["gte"] = pf.runtime_min
+        if pf.runtime_max is not None:
+            rng["lte"] = pf.runtime_max
         must.append(FieldCondition(key="runtime", range=Range(**rng)))
 
     if not must and not must_not:
@@ -255,11 +255,11 @@ def _embed_film_sync(data: dict) -> tuple[list[float], dict]:
                 "vibe_chunks": result.chunk_count,
                 "vibe_tokens": result.raw_token_count,
             }
-            return text_vec + result.vector + visual_vec, extras
+            return three_axis_vector(text_vec, result.vector, visual_vec), extras
         except Exception as e:
             print(f"  vibe build failed for {data.get('id')}: {e}")
             zero_vibe = [0.0] * settings.vibe_dim
-            return text_vec + zero_vibe + visual_vec, {"vibe_confident": False}
+            return three_axis_vector(text_vec, zero_vibe, visual_vec), {"vibe_confident": False}
 
     return text_vec + visual_vec, {}
 
@@ -438,11 +438,7 @@ async def intersect(req: IntersectRequest):
 
     scored = []
     for tid, data in candidates.items():
-        weight_sum = sum(req.weights.get(sid, 1.0) for sid in req.seed_ids)
-        score = sum(
-            req.weights.get(sid, 1.0) * data["scores"].get(sid, 0.0)
-            for sid in req.seed_ids
-        ) / max(weight_sum, 1e-9)
+        score = intersection_score(req.seed_ids, req.weights, data["scores"])
         scored.append(_payload_to_film(data["payload"], score, data["scores"]))
 
     scored.sort(key=lambda x: x["score"], reverse=True)
